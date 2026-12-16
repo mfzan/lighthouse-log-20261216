@@ -17,7 +17,7 @@ export const SCENES = [
       D('window', 150, 300, 30, 'The cottage window', '“Lit the cottage window for the ferry.”'),
       D('buoy', 392, 392, 34, 'The channel buoy', '“Buoy repainted green by the harbour crew.”'),
       D('crates', 250, 404, 38, 'A second crate', '“Oil crate landed. Two by the path now.”'),
-      D('cat', 318, 330, 32, 'Maren’s cat', '“Biscuit the cat took the warm rock again.”'),
+      D('cat', 252, 272, 32, 'Maren’s cat', '“Biscuit the cat took the warm cottage roof.”'),
     ],
     paint(g, on, t) {
       P.sky(g, on('beam') ? '#2c3a5e' : '#7fb2d9', on('beam') ? '#7a5a7e' : '#cfe6f2', on('beam') ? '#e8906a' : '#fdeecb', 312);
@@ -41,7 +41,7 @@ export const SCENES = [
       P.buoy(g, 392, 398, 1, on('buoy') ? '#2e7d6b' : '#c8433c');
       P.crate(g, 226, 420, 0.95);
       if (on('crates')) P.crate(g, 268, 420, 0.95, '#96754e');
-      if (on('cat')) P.cat(g, 318, 344, 1.05);
+      if (on('cat')) P.cat(g, 252, 288, 1.05, '#8a5a35');
       P.pine(g, 356, 372, 0.8); P.pine(g, 392, 384, 0.6);
       P.lampPost(g, 300, 412, 0.72, on('beam'));
     },

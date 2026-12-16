@@ -41,6 +41,8 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+chmodSync(join(out, 'game'), 0o755);
+chmodSync(join(out, 'screenshots'), 0o755);
 makeReadable(join(out, 'game'));
 makeReadable(join(out, 'screenshots'));
 chmodSync(join(out, 'dossier.json'), 0o644);
