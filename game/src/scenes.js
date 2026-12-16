@@ -50,7 +50,7 @@ export const SCENES = [
     id: 'harbour', name: '2 · Salt Harbour', times: ['07:02 — market opens', '19:15 — shutters down'],
     intro: 'The harbour changes its clothes by evening. The log catches every stitch.',
     diffs: [
-      D('awning', 118, 196, 42, 'The fish-stall awning', '“Stall awning swapped to harbour teal.”'),
+      D('awning', 118, 272, 42, 'The fish-stall awning', '“Stall awning swapped to harbour teal.”'),
       D('sign', 330, 208, 40, 'The inn sign', '“Inn sign turned: FISH by day, INN by night.”'),
       D('barrels', 66, 404, 36, 'A third barrel', '“Third barrel of salt rolled out.”'),
       D('mastflag', 392, 128, 34, 'The mast pennant', '“Pennant up on the tall mast.”'),
