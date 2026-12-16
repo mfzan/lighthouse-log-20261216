@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Lighthouse Log — a spot-the-difference mystery</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #101a29 radial-gradient(1100px 620px at 50% -8%, #24405e, #101a29 70%); color: #f0e7d3; min-height: 100vh; }
+  #app { max-width: 1280px; margin: 0 auto; padding: 10px 14px 14px; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  h1 { font-size: 27px; letter-spacing: .4px; color: #ffe9a8; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  h1 small { display: block; font-size: 12.5px; color: #b9c9d8; letter-spacing: 2.2px; text-transform: uppercase; font-family: system-ui, sans-serif; }
+  .hud { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; font-family: system-ui, sans-serif; }
+  .chip { background: rgba(255,244,214,.1); border: 1px solid rgba(255,233,168,.35); border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 650; }
+  .chip b { color: #ffe9a8; }
+  .chip.remain { background: #7a2e28; border-color: #ffb36b; font-size: 16px; }
+  #modes { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; align-items: center; font-family: system-ui, sans-serif; }
+  button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid rgba(255,233,168,.4); background: #1d2f47; color: #f0e7d3; padding: 8px 14px; font-weight: 650; }
+  button:hover { background: #29425f; }
+  button.on { background: #c8433c; border-color: #ffb36b; color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  #sceneTabs { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  #sceneTabs button { padding: 7px 10px; font-size: 13px; }
+  #sceneTabs button.done { background: #2e7d6b; }
+  main { display: grid; grid-template-columns: 460px 460px 1fr; gap: 12px; align-items: start; }
+  .panel { background: #0c1420; border: 3px solid #6d4c2f; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,.5); position: relative; }
+  .panel figcaption { font-family: system-ui, sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 1px; padding: 7px 12px; background: #16263c; color: #ffe9a8; display: flex; justify-content: space-between; }
+  canvas.scene { display: block; width: 460px; height: 460px; cursor: crosshair; }
+  #journal { background: linear-gradient(#f6ecd4, #eeddba); color: #43351f; border-radius: 12px; border: 3px solid #6d4c2f; padding: 14px 16px; min-height: 506px; box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+  #journal h2 { font-size: 19px; border-bottom: 2px solid #b08d57; padding-bottom: 6px; }
+  #journal .intro { font-style: italic; font-size: 14.5px; margin: 9px 0; color: #5f4c2c; }
+  #clues { list-style: none; padding: 0; display: grid; gap: 7px; font-size: 14.5px; }
+  #clues li { padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,.45); border-left: 4px solid #c9b183; color: #8a7550; }
+  #clues li.found { border-left-color: #2e7d6b; color: #43351f; background: rgba(46,125,107,.13); }
+  #clues li b { display: block; font-size: 13px; letter-spacing: .6px; text-transform: uppercase; }
+  #msg { font-family: system-ui, sans-serif; font-weight: 700; min-height: 22px; margin-top: 10px; color: #ffe9a8; }
+  footer { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; align-items: center; font-family: system-ui, sans-serif; font-size: 13.5px; color: #b9c9d8; }
+  #overlay { position: fixed; inset: 0; background: rgba(8,14,24,.72); display: none; place-items: center; z-index: 9; }
+  #overlay.show { display: grid; }
+  .card { background: linear-gradient(#f6ecd4, #eeddba); color: #43351f; border: 4px solid #6d4c2f; border-radius: 16px; padding: 30px 38px; text-align: center; max-width: 520px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .card h2 { font-size: 30px; margin-bottom: 10px; }
+  .card p { font-size: 16.5px; line-height: 1.5; margin-bottom: 16px; }
+  @media (max-width: 1240px) { main { grid-template-columns: 460px 460px; } #journal { grid-column: 1 / -1; min-height: 0; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>The Last Lighthouse Log<small>a spot-the-difference mystery · 6 scenes · 48 clues</small></h1>
+    <div class="hud">
+      <span class="chip remain">🔎 <b id="remain">8</b> still hidden</span>
+      <span class="chip">⭐ Score <b id="score">0</b></span>
+      <span class="chip">🔥 Streak <b id="streak">0</b></span>
+      <span class="chip" id="livesChip">🕯️ Lives <b id="lives">3</b></span>
+      <span class="chip">⏱️ <b id="clock">0:00</b></span>
+    </div>
+  </header>
+  <div id="modes">
+    <button data-mode="logbook" class="on">📖 Logbook (story)</button>
+    <button data-mode="storm">🌩️ Storm Watch (timed)</button>
+    <button data-mode="zen">🌊 Zen (no lives)</button>
+    <nav id="sceneTabs" aria-label="Scenes"></nav>
+  </div>
+  <main>
+    <figure class="panel"><figcaption><span id="timeA"></span><span>◐ earlier log</span></figcaption><canvas class="scene" id="cvA" width="460" height="460"></canvas></figure>
+    <figure class="panel"><figcaption><span id="timeB"></span><span>◑ later log</span></figcaption><canvas class="scene" id="cvB" width="460" height="460"></canvas></figure>
+    <aside id="journal">
+      <h2 id="sceneName">Keeper’s Journal</h2>
+      <p class="intro" id="sceneIntro"></p>
+      <ul id="clues"></ul>
+      <p id="msg" role="status"></p>
+    </aside>
+  </main>
+  <footer>
+    <button id="hintBtn">💡 Hint (<span id="hints">3</span>)</button>
+    <button id="lensBtn">🔍 Magnifier (hold M)</button>
+    <button id="soundBtn">🔊 Sound</button>
+    <button id="restartBtn">↺ Restart scene</button>
+    <span>Click either panel where the two logs disagree · Arrow keys move the brass ring, Enter marks it · H = hint</span>
+  </footer>
+</div>
+<div id="overlay"><div class="card">
+  <h2 id="ovTitle"></h2><p id="ovText"></p>
+  <button id="ovBtn">Continue</button>
+</div></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
